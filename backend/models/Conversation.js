@@ -25,6 +25,12 @@ const messageSchema = new mongoose.Schema(
 
 const conversationSchema = new mongoose.Schema(
     {
+        owner: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true,
+            index: true,
+        },
         conversationId: {
             type: String,
             unique: true,
