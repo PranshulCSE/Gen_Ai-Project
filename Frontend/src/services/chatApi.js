@@ -1,38 +1,20 @@
-const API_BASE = '/api/chat';
-
-async function requestJson(path, options = {}) {
-    const response = await fetch(`${API_BASE}${path}`, {
-        headers: {
-            'Content-Type': 'application/json',
-            ...options.headers,
-        },
-        ...options,
-    });
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-        throw new Error(data.error || data.message || 'Request failed');
-    }
-
-    return data;
-}
+import { requestJson } from './api';
 
 export function startConversation() {
-    return requestJson('/start', { method: 'POST' });
+    return requestJson('/chat/start', { method: 'POST' });
 }
 
 export function sendChatMessage({ conversationId, message }) {
-    return requestJson('/message', {
+    return requestJson('/chat/message', {
         method: 'POST',
         body: JSON.stringify({ conversationId, message }),
     });
 }
 
 export function fetchConversationHistory(conversationId) {
-    return requestJson(`/history/${conversationId}`);
+    return requestJson(`/chat/history/${encodeURIComponent(conversationId)}`);
 }
 
 export function deleteConversation(conversationId) {
-    return requestJson(`/${conversationId}`, { method: 'DELETE' });
+    return requestJson(`/chat/${encodeURIComponent(conversationId)}`, { method: 'DELETE' });
 }

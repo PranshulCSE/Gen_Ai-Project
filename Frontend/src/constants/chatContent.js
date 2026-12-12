@@ -10,3 +10,4 @@ export const STARTER_PROMPTS = [
 ];
 
 export const DEFAULT_STATUS = 'Starting fresh chat';
+export const MAX_MESSAGE_LENGTH = 4000;

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { DEFAULT_STATUS } from '../constants/chatContent';
+import { DEFAULT_STATUS, MAX_MESSAGE_LENGTH } from '../constants/chatContent';
 import {
     clearConversationId,
     clearMessages,
@@ -19,22 +19,23 @@ function mapHistoryMessage(message) {
     };
 }
 
-export function useChatSession() {
-    const [conversationId, setConversationId] = useState(() => loadConversationId());
-    const [messages, setMessages] = useState(() => loadMessages());
+export function useChatSession(userId) {
+    const [conversationId, setConversationId] = useState(() => loadConversationId(userId));
+    const [messages, setMessages] = useState(() => loadMessages(userId));
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [status, setStatus] = useState(DEFAULT_STATUS);
     const messagesEndRef = useRef(null);
+    const requestIdRef = useRef(0);
 
     useEffect(() => {
-        saveConversationId(conversationId);
-    }, [conversationId]);
+        saveConversationId(conversationId, userId);
+    }, [conversationId, userId]);
 
     useEffect(() => {
-        saveMessages(messages);
+        saveMessages(messages, userId);
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages]);
+    }, [messages, userId]);
 
     useEffect(() => {
         if (!conversationId) {
@@ -55,7 +56,9 @@ export function useChatSession() {
                 setMessages(data.messages.map(mapHistoryMessage));
                 setStatus('Loaded saved chat');
             } catch {
-                return;
+                if (!cancelled) {
+                    setStatus('Could not load saved chat');
+                }
             }
         }
 
@@ -74,6 +77,7 @@ export function useChatSession() {
             return;
         }
 
+        const requestId = ++requestIdRef.current;
         setIsLoading(true);
         setStatus('Sending message...');
         setInput('');
@@ -91,6 +95,9 @@ export function useChatSession() {
 
             if (!activeConversationId) {
                 const conversation = await startConversation();
+                if (requestId !== requestIdRef.current) {
+                    return;
+                }
                 activeConversationId = conversation.conversationId;
                 setConversationId(activeConversationId);
             }
@@ -99,6 +106,10 @@ export function useChatSession() {
                 conversationId: activeConversationId,
                 message: trimmed,
             });
+
+            if (requestId !== requestIdRef.current) {
+                return;
+            }
 
             setConversationId(response.conversationId);
 
@@ -112,6 +123,10 @@ export function useChatSession() {
             ]);
             setStatus('Ready');
         } catch (error) {
+            if (requestId !== requestIdRef.current) {
+                return;
+            }
+
             setMessages((current) => [
                 ...current,
                 {
@@ -123,17 +138,21 @@ export function useChatSession() {
             ]);
             setStatus('Error sending message');
         } finally {
-            setIsLoading(false);
+            if (requestId === requestIdRef.current) {
+                setIsLoading(false);
+            }
         }
     }
 
     function resetChat() {
+        requestIdRef.current += 1;
+        setIsLoading(false);
         setConversationId('');
         setMessages([]);
         setInput('');
         setStatus(DEFAULT_STATUS);
-        clearConversationId();
-        clearMessages();
+        clearConversationId(userId);
+        clearMessages(userId);
     }
 
     return {
