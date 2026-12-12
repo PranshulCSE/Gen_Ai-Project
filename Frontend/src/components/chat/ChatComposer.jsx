@@ -1,3 +1,5 @@
+import { MAX_MESSAGE_LENGTH } from '../../constants/chatContent';
+
 export default function ChatComposer({ input, isLoading, hasConversation, onInputChange, onSubmit }) {
     return (
         <form className="composer" onSubmit={onSubmit}>
@@ -7,6 +9,7 @@ export default function ChatComposer({ input, isLoading, hasConversation, onInpu
             <textarea
                 id="message-input"
                 rows="3"
+                maxLength={MAX_MESSAGE_LENGTH}
                 value={input}
                 onChange={(event) => onInputChange(event.target.value)}
                 onKeyDown={(event) => {
