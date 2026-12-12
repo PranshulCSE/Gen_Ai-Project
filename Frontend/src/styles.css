@@ -52,6 +52,66 @@ button {
   backdrop-filter: blur(8px);
 }
 
+.auth-card {
+  width: min(440px, 100%);
+  padding: 32px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.08);
+}
+
+.auth-card h1 {
+  margin: 8px 0;
+  font-size: 1.6rem;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 24px 0;
+}
+
+.auth-tabs button {
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.auth-tabs button[aria-pressed='true'] {
+  border-color: #111827;
+  background: #f1f5f9;
+  font-weight: 700;
+}
+
+.auth-form {
+  display: grid;
+  gap: 10px;
+}
+
+.auth-form input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+}
+
+.auth-form .send-button {
+  margin-top: 8px;
+}
+
+.auth-error {
+  margin: 0;
+  color: #b91c1c;
+}
+
+.account-email {
+  color: #475569;
+  font-size: 0.9rem;
+}
+
 .chat-header {
   padding: 20px 24px;
   display: flex;
