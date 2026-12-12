@@ -1,9 +1,14 @@
 const Conversation = require("../models/Conversation");
 const { generateReply } = require("../services/geminiService");
+const {
+    MAX_CONTEXT_MESSAGES,
+    MAX_STORED_MESSAGES,
+    trimHistory,
+} = require("../utils/chatLimits");
 
 const startConversation = async (req, res, next) => {
     try {
-        const conversation = await Conversation.create({});
+        const conversation = await Conversation.create({ owner: req.user.id });
 
         return res.status(201).json({
             message: "Conversation started",
@@ -18,13 +23,16 @@ const sendMessage = async (req, res, next) => {
     try {
         const { conversationId, message } = req.body;
 
-        const conversation = await Conversation.findOne({ conversationId });
+        const conversation = await Conversation.findOne({
+            conversationId,
+            owner: req.user.id,
+        });
 
         if (!conversation) {
             return res.status(404).json({ error: "Conversation not found" });
         }
 
-        const history = conversation.messages;
+        const history = trimHistory(conversation.messages, MAX_CONTEXT_MESSAGES);
         const aiReply = await generateReply(history, message);
 
         conversation.messages.push(
@@ -38,6 +46,10 @@ const sendMessage = async (req, res, next) => {
                 parts: aiReply,
                 timestamp: new Date(),
             }
+        );
+        conversation.messages = trimHistory(
+            conversation.messages,
+            MAX_STORED_MESSAGES
         );
 
         await conversation.save();
@@ -56,7 +68,10 @@ const sendMessage = async (req, res, next) => {
 const getConversationHistory = async (req, res, next) => {
     try {
         const { id } = req.params;
-        const conversation = await Conversation.findOne({ conversationId: id });
+        const conversation = await Conversation.findOne({
+            conversationId: id,
+            owner: req.user.id,
+        });
 
         if (!conversation) {
             return res.status(404).json({ error: "Conversation not found" });
@@ -76,7 +91,10 @@ const getConversationHistory = async (req, res, next) => {
 const deleteConversation = async (req, res, next) => {
     try {
         const { id } = req.params;
-        const conversation = await Conversation.findOneAndDelete({ conversationId: id });
+        const conversation = await Conversation.findOneAndDelete({
+            conversationId: id,
+            owner: req.user.id,
+        });
 
         if (!conversation) {
             return res.status(404).json({ error: "Conversation not found" });
